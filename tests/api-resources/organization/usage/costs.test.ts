@@ -44,7 +44,7 @@ const runTests = (client: PartialTogether<{ organization: { usage: { costs: Base
           granularity: 'day',
           limit: 1,
           month: '7321-06',
-          organization_id: 'x',
+          organization_id: 'organization_id',
         },
         { path: '/_stainless_unknown_path' },
       ),

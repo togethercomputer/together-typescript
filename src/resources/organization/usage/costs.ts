@@ -14,10 +14,9 @@ export class BaseCosts extends APIResource {
   ] as const);
 
   /**
-   * Returns an organization's billing usage for a month as cost-annotated line items
-   * grouped into time windows. Finalized windows are returned through the end of
-   * yesterday at daily granularity, or the last completed hour at hourly granularity
-   * (UTC).
+   * Returns billing usage for the project associated with the authentication token.
+   * Finalized usage is grouped into line items through the end of yesterday at daily
+   * granularity or the last completed hour at hourly granularity (UTC).
    */
   list(
     query: CostListParams | null | undefined = {},
@@ -44,9 +43,7 @@ export interface CostListParams extends CursorPaginationParams {
   month?: string;
 
   /**
-   * Organization to report on. Usage is always reported for the organization that
-   * owns the API key, so this is optional; supplying an ID that is not that
-   * organization returns 403.
+   * @deprecated
    */
   organization_id?: string;
 }
