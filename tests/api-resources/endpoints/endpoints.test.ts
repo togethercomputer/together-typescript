@@ -32,6 +32,7 @@ const runTests = (client: PartialTogether<{ endpoints: BaseEndpoints }>) => {
     const response = await client.endpoints.create({
       projectId: 'projectId',
       name: 'name',
+      ipAllowlist: { cidrs: ['string'] },
       visibility: 'VISIBILITY_PRIVATE',
     });
   });
@@ -67,6 +68,7 @@ const runTests = (client: PartialTogether<{ endpoints: BaseEndpoints }>) => {
       projectId: 'projectId',
       updateMask: 'updateMask',
       etag: 'etag',
+      ipAllowlist: { cidrs: ['string'] },
       name: 'name',
       trafficSplit: [{ deploymentId: 'deploymentId', weight: 0 }],
       visibility: 'VISIBILITY_PRIVATE',

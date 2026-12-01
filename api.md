@@ -402,6 +402,7 @@ Types:
 - <code><a href="./src/resources/endpoints/endpoints.ts">Endpoint</a></code>
 - <code><a href="./src/resources/endpoints/endpoints.ts">EndpointDeployment</a></code>
 - <code><a href="./src/resources/endpoints/endpoints.ts">EndpointDeploymentSummary</a></code>
+- <code><a href="./src/resources/endpoints/endpoints.ts">EndpointIPAllowlist</a></code>
 - <code><a href="./src/resources/endpoints/endpoints.ts">EndpointTrafficSplitEntry</a></code>
 - <code><a href="./src/resources/endpoints/endpoints.ts">ErrorMetrics</a></code>
 - <code><a href="./src/resources/endpoints/endpoints.ts">LatencyMetrics</a></code>

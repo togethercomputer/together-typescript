@@ -49,6 +49,7 @@ export {
   type Endpoint,
   type EndpointDeployment,
   type EndpointDeploymentSummary,
+  type EndpointIPAllowlist,
   type EndpointTrafficSplitEntry,
   type ErrorMetrics,
   type LatencyMetrics,

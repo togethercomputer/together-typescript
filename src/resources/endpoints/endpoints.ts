@@ -601,6 +601,12 @@ export interface Endpoint {
    * ID of the currently active rollout in an in-flight state, including paused.
    */
   activeRolloutId?: string;
+
+  /**
+   * Addresses allowed to call an endpoint for inference. While an endpoint has a
+   * list, inference requests from an address not on it are refused with HTTP 403.
+   */
+  ipAllowlist?: EndpointIPAllowlist;
 }
 
 /**
@@ -861,6 +867,19 @@ export namespace EndpointDeploymentSummary {
    * Autoscaling configuration for the deployment.
    */
   export interface Autoscaling extends EndpointsAPI.DeploymentAutoscaling {}
+}
+
+/**
+ * Addresses allowed to call an endpoint for inference. While an endpoint has a
+ * list, inference requests from an address not on it are refused with HTTP 403.
+ */
+export interface EndpointIPAllowlist {
+  /**
+   * At most 200 IPv4 or IPv6 addresses or CIDR ranges, such as `203.0.113.7` or
+   * `203.0.113.0/24`. Responses return each entry as a CIDR range in canonical form
+   * (`203.0.113.7/32`).
+   */
+  cidrs: Array<string>;
 }
 
 /**
@@ -1701,6 +1720,13 @@ export interface EndpointCreateParams {
   name: string;
 
   /**
+   * Body param: Addresses allowed to call an endpoint for inference. While an
+   * endpoint has a list, inference requests from an address not on it are refused
+   * with HTTP 403.
+   */
+  ipAllowlist?: EndpointIPAllowlist;
+
+  /**
    * Body param: Who can discover the endpoint. `VISIBILITY_PRIVATE` restricts it to
    * the project; `VISIBILITY_INTERNAL` shares it with the organization.
    */
@@ -1730,6 +1756,13 @@ export interface EndpointUpdateParams {
    * longer matches.
    */
   etag?: string;
+
+  /**
+   * Body param: Addresses allowed to call an endpoint for inference. While an
+   * endpoint has a list, inference requests from an address not on it are refused
+   * with HTTP 403.
+   */
+  ipAllowlist?: EndpointIPAllowlist;
 
   /**
    * Body param: Updated endpoint string.
@@ -1905,6 +1938,7 @@ export declare namespace Endpoints {
     type Endpoint as Endpoint,
     type EndpointDeployment as EndpointDeployment,
     type EndpointDeploymentSummary as EndpointDeploymentSummary,
+    type EndpointIPAllowlist as EndpointIPAllowlist,
     type EndpointTrafficSplitEntry as EndpointTrafficSplitEntry,
     type ErrorMetrics as ErrorMetrics,
     type LatencyMetrics as LatencyMetrics,
