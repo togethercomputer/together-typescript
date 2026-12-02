@@ -18,7 +18,7 @@ export class BaseSpeech extends APIResource {
    * ```ts
    * const speech = await client.audio.speech.create({
    *   input: 'input',
-   *   model: 'canopylabs/orpheus-3b-0.1-ft',
+   *   model: 'hexgrad/Kokoro-82M',
    *   voice: 'voice',
    * });
    *
@@ -62,15 +62,13 @@ export interface SpeechCreateParamsBase {
    * The name of the model to query.
    *
    * [See all of Together AI's chat models](https://docs.together.ai/docs/serverless-models#audio-models)
-   * The current supported tts models are: - cartesia/sonic - hexgrad/Kokoro-82M -
-   * canopylabs/orpheus-3b-0.1-ft
+   * The current supported tts models are: - cartesia/sonic - hexgrad/Kokoro-82M
    */
-  model: 'cartesia/sonic' | 'hexgrad/Kokoro-82M' | 'canopylabs/orpheus-3b-0.1-ft' | (string & {});
+  model: 'cartesia/sonic' | 'hexgrad/Kokoro-82M' | (string & {});
 
   /**
    * The voice to use for generating the audio. The voices supported are different
-   * for each model. For eg - for canopylabs/orpheus-3b-0.1-ft, one of the voices
-   * supported is tara, for hexgrad/Kokoro-82M, one of the voices supported is
+   * for each model. For eg - for hexgrad/Kokoro-82M, one of the voices supported is
    * af_alloy and for cartesia/sonic, one of the voices supported is "friendly
    * sidekick".
    *
@@ -107,8 +105,8 @@ export interface SpeechCreateParamsBase {
 
   /**
    * Audio encoding of response. Only applicable when response_format is raw or pcm.
-   * Cartesia models respect this parameter and support all values. Orpheus, Kokoro,
-   * and Minimax models always return pcm_s16le regardless of this setting.
+   * Cartesia models respect this parameter and support all values. Kokoro and
+   * Minimax models always return pcm_s16le regardless of this setting.
    */
   response_encoding?: 'pcm_f32le' | 'pcm_s16le' | 'pcm_mulaw' | 'pcm_alaw';
 
@@ -120,8 +118,8 @@ export interface SpeechCreateParamsBase {
 
   /**
    * Sampling rate in Hz for the output audio. Cartesia and Minimax models respect
-   * this parameter. Orpheus and Kokoro models always output at 24000 Hz regardless
-   * of this setting.
+   * this parameter. Kokoro models always output at 24000 Hz regardless of this
+   * setting.
    */
   sample_rate?: number;
 

@@ -27,7 +27,7 @@ const runTests = (client: PartialTogether<{ audio: { speech: BaseSpeech } }>) =>
   test('create: required and optional params', async () => {
     const response = await client.audio.speech.create({
       input: 'input',
-      model: 'canopylabs/orpheus-3b-0.1-ft',
+      model: 'hexgrad/Kokoro-82M',
       voice: 'voice',
       bit_rate: 32000,
       extra_params: { pronunciation_dict: ['omg/oh my god'] },
