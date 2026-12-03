@@ -135,6 +135,12 @@ export interface Config {
   selectors: Array<Selector>;
 
   /**
+   * Release channels the revision belongs to, regardless of which channel was
+   * listed. `CONFIG_CHANNEL_RC` marks the newest certified revision of its config.
+   */
+  channels?: Array<'CONFIG_CHANNEL_STABLE' | 'CONFIG_CHANNEL_RC'>;
+
+  /**
    * Resource name of the draft model, using
    * `projects/{draftProject}/models/{modelId}`; empty when speculative decoding is
    * not enabled.
@@ -169,6 +175,15 @@ export interface ConfigListParams extends CursorPaginationParams {
    * Path param: Project identifier.
    */
   projectId?: string;
+
+  /**
+   * Query param: Release channel to list. `CONFIG_CHANNEL_STABLE` lists each Model
+   * Garden profile's pinned revision, plus the newest certified revision of configs
+   * the Garden never pins; the first page carries every pinned row on top of
+   * `limit`, so later pages may run short. When omitted, lists the newest certified
+   * revision of each config.
+   */
+  channel?: 'CONFIG_CHANNEL_STABLE';
 
   /**
    * Query param: Model resource-name filter using

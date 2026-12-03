@@ -54,6 +54,7 @@ const runTests = (client: PartialTogether<{ models: { configs: BaseConfigs } }>)
     const response = await client.models.configs.list({
       projectId: 'projectId',
       after: 'after',
+      channel: 'CONFIG_CHANNEL_STABLE',
       limit: 0,
       referenceModel: 'referenceModel',
       referenceModelId: 'referenceModelId',
