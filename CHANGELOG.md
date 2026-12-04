@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.4.0](https://github.com/togethercomputer/together-typescript/compare/v1.3.0...v1.4.0) (2026-12-04)
+
+
+### Features
+
+* **configs:** add release channel filter and membership to model config listing ([21c8faa](https://github.com/togethercomputer/together-typescript/commit/21c8faa3a53be9539709cfdbbc9dce5682887092))
+* **files:** document account standing errors on file upload ([28e54e1](https://github.com/togethercomputer/together-typescript/commit/28e54e150c2e729bab996b26eae94724a5f28eef))
+* **responses:** add OpenAI Responses API endpoint spec ([0475628](https://github.com/togethercomputer/together-typescript/commit/0475628936b578af50741392b72817179742f545))
+
+
+### Documentation
+
+* remove deprecated Orpheus model from speech schema (MLE-9662) ([#829](https://github.com/togethercomputer/together-typescript/issues/829)) ([111800d](https://github.com/togethercomputer/together-typescript/commit/111800dda372f22a7fba08f0de2374107a5638a9))
+* **responses:** shorten the stateless note on create response ([5a2a359](https://github.com/togethercomputer/together-typescript/commit/5a2a35908a7812927fd3b4f05d4a02598a4c31a8))
+
 ## [1.3.0](https://github.com/togethercomputer/together-typescript/compare/v1.2.0...v1.3.0) (2026-12-01)
 
 
