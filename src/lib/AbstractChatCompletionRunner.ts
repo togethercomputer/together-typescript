@@ -72,11 +72,15 @@ export abstract class AbstractChatCompletionRunner<
   protected _run(executor: () => Promise<any>) {
     // Unfortunately if we call `executor()` immediately we get runtime errors about
     // references to `this` before the `super()` constructor call returns.
+    // Use .then(...).catch(...) (not the two-arg .then form) so exceptions from
+    // _emitFinal() / end listeners also go through #handleError and settle #endPromise.
     setTimeout(() => {
-      executor().then(() => {
-        this._emitFinal();
-        this._emit('end');
-      }, this.#handleError);
+      executor()
+        .then(() => {
+          this._emitFinal();
+          this._emit('end');
+        })
+        .catch(this.#handleError);
     }, 0);
   }
 
@@ -297,11 +301,10 @@ export abstract class AbstractChatCompletionRunner<
       return this._emit('error', error);
     }
     if (error instanceof Error) {
+      const togetherError: TogetherError = new TogetherError(error.message);
       // @ts-ignore
-      const TogetherError: TogetherError = new TogetherError(error.message);
-      // @ts-ignore
-      TogetherError.cause = error;
-      return this._emit('error', TogetherError);
+      togetherError.cause = error;
+      return this._emit('error', togetherError);
     }
     return this._emit('error', new TogetherError(String(error)));
   };
