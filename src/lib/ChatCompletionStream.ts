@@ -24,11 +24,22 @@ export type ChatCompletionStreamParams = Omit<CompletionCreateParamsBase, 'strea
   stream?: true;
 };
 
+// Chat Completions schema limits n to 128. Replayed streams may not retain request
+// parameters, so apply that choice limit independently and use the same ceiling to
+// keep sparse tool-call arrays from growing unbounded.
+const MAX_STREAM_CHOICES = 128;
+const MAX_STREAM_TOOL_CALLS = 128;
+
+function isValidStreamIndex(index: unknown, max: number): index is number {
+  return typeof index === 'number' && Number.isSafeInteger(index) && index >= 0 && index < max;
+}
+
 export class ChatCompletionStream
   extends AbstractChatCompletionRunner<ChatCompletionStreamEvents>
   implements AsyncIterable<ChatCompletionChunk>
 {
   #currentChatCompletionSnapshot: ChatCompletionSnapshot | undefined;
+  #params: ChatCompletionStreamParams | undefined;
 
   get currentChatCompletionSnapshot(): ChatCompletionSnapshot | undefined {
     return this.#currentChatCompletionSnapshot;
@@ -53,6 +64,7 @@ export class ChatCompletionStream
     options?: RequestOptions,
   ): ChatCompletionStream {
     const runner = new ChatCompletionStream();
+    runner.#params = params;
     runner._run(() =>
       runner._runChatCompletion(
         completions,
@@ -146,6 +158,7 @@ export class ChatCompletionStream
     let snapshot = this.#currentChatCompletionSnapshot;
     const { choices, ...rest } = chunk;
     if (!snapshot) {
+      // Always create the choices container ourselves — never take it from a chunk.
       snapshot = this.#currentChatCompletionSnapshot = {
         ...rest,
         choices: [],
@@ -154,15 +167,30 @@ export class ChatCompletionStream
       Object.assign(snapshot, rest);
     }
 
+    const requestedChoiceCount = this.#params?.n;
+    const maxChoices =
+      (
+        typeof requestedChoiceCount === 'number' &&
+        Number.isSafeInteger(requestedChoiceCount) &&
+        requestedChoiceCount > 0
+      ) ?
+        Math.min(requestedChoiceCount, MAX_STREAM_CHOICES)
+      : MAX_STREAM_CHOICES;
+
     for (const { delta, finish_reason, index, logprobs = null, ...other } of chunk.choices) {
+      if (!isValidStreamIndex(index, maxChoices)) {
+        throw new TogetherError(`Chat completion stream contains an invalid choice index: ${index}`);
+      }
+
       let choice = snapshot.choices[index];
       if (!choice) {
+        // Create choice/message/logprobs ourselves so later indexing never mutates
+        // values that originated from the chunk (e.g. via Object.assign / spread).
         choice = snapshot.choices[index] = {
           finish_reason,
           index,
           message: {},
           logprobs: { token_ids: [], token_logprobs: [], tokens: [] },
-          ...other,
         };
       }
 
@@ -179,19 +207,29 @@ export class ChatCompletionStream
       }
 
       if (finish_reason) choice.finish_reason = finish_reason;
-      Object.assign(choice, other);
+      // Never let chunk fields replace SDK-owned containers.
+      const { message: _ignoredMessage, ...safeOther } = other as typeof other & {
+        message?: unknown;
+      };
+      Object.assign(choice, safeOther);
 
       if (!delta) continue; // Shouldn't happen; just in case.
-      const { content, role, tool_calls, ...rest } = delta;
-      Object.assign(choice.message, rest);
+      const { content, role, tool_calls, ...deltaRest } = delta;
+      Object.assign(choice.message, deltaRest);
 
       if (content) choice.message.content = (choice.message.content || '') + content;
       if (role) choice.message.role = role;
       if (tool_calls) {
-        if (!choice.message.tool_calls) choice.message.tool_calls = [];
-        for (const { index, id, type, function: fn, ...rest } of tool_calls) {
-          const tool_call = (choice.message.tool_calls[index] ??= {});
-          Object.assign(tool_call, rest);
+        if (!Array.isArray(choice.message.tool_calls)) choice.message.tool_calls = [];
+        for (const { index: toolIndex, id, type, function: fn, ...toolRest } of tool_calls) {
+          if (!isValidStreamIndex(toolIndex, MAX_STREAM_TOOL_CALLS)) {
+            throw new TogetherError(
+              `Chat completion stream contains an invalid tool call index: ${toolIndex}`,
+            );
+          }
+
+          const tool_call = (choice.message.tool_calls[toolIndex] ??= {});
+          Object.assign(tool_call, toolRest);
           if (id) tool_call.id = id;
           if (type) tool_call.type = type;
           if (fn) tool_call.function ??= { arguments: '' };
