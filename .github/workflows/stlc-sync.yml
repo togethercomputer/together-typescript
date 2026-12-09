@@ -36,7 +36,10 @@ jobs:
       - name: Check out staging
         uses: actions/checkout@v6
         with:
-          fetch-depth: 0
+          # Shallow only — deepen main ourselves. fetch-depth: 0 always imports
+          # refs/tags/* (fetch-tags: false is ignored), and a tag named
+          # origin/main or production/main wins short-name resolution (MYTH-1371).
+          fetch-depth: 1
           persist-credentials: false
 
       - name: Mint STLC app token (scoped to SDK staging repos)
@@ -58,20 +61,33 @@ jobs:
           git config --global user.email "287504455+stlc-workflow-app[bot]@users.noreply.github.com"
           gh auth setup-git
 
-      - name: Fetch production main
+      - name: Fetch trunk refs (no tags) and resolve SHAs
+        id: trunks
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
+          set -euo pipefail
+          # Full history of main only — never tags from either repo.
+          git fetch --no-tags --unshallow origin '+refs/heads/main:refs/remotes/origin/main'
           git remote add production "https://x-access-token:${GH_TOKEN}@github.com/${PRODUCTION_REPO}.git"
-          git fetch production main
+          git fetch --no-tags production '+refs/heads/main:refs/remotes/production/main'
+          # Pin to SHAs so later steps cannot be swayed by a short-name tag.
+          STAGING_SHA=$(git rev-parse refs/remotes/origin/main)
+          PRODUCTION_SHA=$(git rev-parse refs/remotes/production/main)
+          echo "staging_sha=$STAGING_SHA" >> "$GITHUB_OUTPUT"
+          echo "production_sha=$PRODUCTION_SHA" >> "$GITHUB_OUTPUT"
+          echo "staging=$STAGING_SHA production=$PRODUCTION_SHA"
 
       - name: Check whether production is ahead of staging
         id: diff
+        env:
+          STAGING_SHA: ${{ steps.trunks.outputs.staging_sha }}
+          PRODUCTION_SHA: ${{ steps.trunks.outputs.production_sha }}
         run: |
           # Content compare: would merging production into staging change its tree?
           # If not, staging already has production's content (release-please commits).
-          MERGED=$(git merge-tree --write-tree origin/main production/main) || MERGED=conflict
-          STAGING_TREE=$(git rev-parse 'origin/main^{tree}')
+          MERGED=$(git merge-tree --write-tree "$STAGING_SHA" "$PRODUCTION_SHA") || MERGED=conflict
+          STAGING_TREE=$(git rev-parse "${STAGING_SHA}^{tree}")
           if [ "$MERGED" = "$STAGING_TREE" ]; then
             echo "Staging already has production's content. Nothing to pull back."
             echo "behind=false" >> "$GITHUB_OUTPUT"
@@ -83,12 +99,14 @@ jobs:
         if: steps.diff.outputs.behind == 'true'
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          STAGING_SHA: ${{ steps.trunks.outputs.staging_sha }}
+          PRODUCTION_SHA: ${{ steps.trunks.outputs.production_sha }}
         run: |
           set -euo pipefail
           # Prefer a SHA-preserving fast-forward. If the trunks have forked
           # (staging is not an ancestor of production), open a heal PR instead.
-          if git -c credential.helper= merge-base --is-ancestor origin/main production/main; then
-            git -c credential.helper= push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" production/main:refs/heads/main
+          if git -c credential.helper= merge-base --is-ancestor "$STAGING_SHA" "$PRODUCTION_SHA"; then
+            git -c credential.helper= push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "${PRODUCTION_SHA}:refs/heads/main"
             echo "Fast-forwarded staging/main to production/main."
             exit 0
           fi
@@ -96,8 +114,8 @@ jobs:
           echo "::warning title=Back-sync blocked::staging main is not an ancestor of production/main — opening a heal PR."
           branch="stlc/heal-promote-ancestry"
           staging_url="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          git checkout -B "$branch" origin/main
-          if ! git -c credential.helper= merge production/main -m "Merge production into staging (heal promote ancestry)"; then
+          git checkout -B "$branch" "$STAGING_SHA"
+          if ! git -c credential.helper= merge "$PRODUCTION_SHA" -m "Merge production into staging (heal promote ancestry)"; then
             echo "::error title=Heal merge conflicted::Could not auto-merge production into staging. Resolve ancestry manually."
             git merge --abort || true
             exit 1

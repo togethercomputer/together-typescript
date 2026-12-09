@@ -28,7 +28,11 @@ jobs:
       - name: Check out staging
         uses: actions/checkout@v6
         with:
-          fetch-depth: 0
+          # Shallow only — deepen main ourselves. fetch-depth: 0 always imports
+          # refs/tags/* (fetch-tags: false is ignored), and a tag named
+          # origin/main wins short-name resolution over the remote-tracking ref
+          # (MYTH-1371).
+          fetch-depth: 1
           persist-credentials: false
 
       - name: Mint STLC app token (scoped to SDK staging repos)
@@ -49,20 +53,33 @@ jobs:
           git config --global user.email "287504455+stlc-workflow-app[bot]@users.noreply.github.com"
           gh auth setup-git
 
-      - name: Fetch production main
+      - name: Fetch trunk refs (no tags) and resolve SHAs
+        id: trunks
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
+          set -euo pipefail
+          # Full history of main only — never tags from either repo.
+          git fetch --no-tags --unshallow origin '+refs/heads/main:refs/remotes/origin/main'
           git remote add production \
             "https://x-access-token:${GH_TOKEN}@github.com/${PRODUCTION_REPO}.git"
-          git fetch production main
+          git fetch --no-tags production '+refs/heads/main:refs/remotes/production/main'
+          # Pin to SHAs so later steps cannot be swayed by a short-name tag.
+          STAGING_SHA=$(git rev-parse refs/remotes/origin/main)
+          PRODUCTION_SHA=$(git rev-parse refs/remotes/production/main)
+          echo "staging_sha=$STAGING_SHA" >> "$GITHUB_OUTPUT"
+          echo "production_sha=$PRODUCTION_SHA" >> "$GITHUB_OUTPUT"
+          echo "staging=$STAGING_SHA production=$PRODUCTION_SHA"
 
       - name: Check whether production already has staging's content
         id: diff
+        env:
+          STAGING_SHA: ${{ steps.trunks.outputs.staging_sha }}
+          PRODUCTION_SHA: ${{ steps.trunks.outputs.production_sha }}
         run: |
           # After a release, production has release-please commits staging lacks, so compare trees.
-          MERGED=$(git -c credential.helper= merge-tree --write-tree production/main origin/main) || MERGED=conflict
-          PRODUCTION_TREE=$(git rev-parse 'production/main^{tree}')
+          MERGED=$(git -c credential.helper= merge-tree --write-tree "$PRODUCTION_SHA" "$STAGING_SHA") || MERGED=conflict
+          PRODUCTION_TREE=$(git rev-parse "${PRODUCTION_SHA}^{tree}")
           if [ "$MERGED" = "$PRODUCTION_TREE" ]; then
             echo "Production already contains staging's content. Nothing to promote."
             echo "synced=true" >> "$GITHUB_OUTPUT"
@@ -74,17 +91,19 @@ jobs:
         if: steps.diff.outputs.synced == 'false'
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          STAGING_SHA: ${{ steps.trunks.outputs.staging_sha }}
+          PRODUCTION_SHA: ${{ steps.trunks.outputs.production_sha }}
         run: |
           set -euo pipefail
           # Refuse unless production is an ancestor of staging: otherwise the trunks
           # have forked (production advanced without a back-sync) and FF is unsafe.
-          if ! git -c credential.helper= merge-base --is-ancestor production/main origin/main; then
+          if ! git -c credential.helper= merge-base --is-ancestor "$PRODUCTION_SHA" "$STAGING_SHA"; then
             echo "::error title=Promote blocked::production/main is not an ancestor of staging main. Back-sync production into staging first."
             exit 1
           fi
 
           prod_url="https://x-access-token:${GH_TOKEN}@github.com/${PRODUCTION_REPO}.git"
-          if git -c credential.helper= push "$prod_url" origin/main:refs/heads/main; then
+          if git -c credential.helper= push "$prod_url" "${STAGING_SHA}:refs/heads/main"; then
             echo "Fast-forwarded production/main to staging/main."
             exit 0
           fi
@@ -92,7 +111,7 @@ jobs:
           # Direct push blocked (ruleset without app bypass). Fall back to the old
           # stainless/release PR so promote still lands behind required reviews.
           echo "::warning title=Promote fallback::Direct push to production/main failed — falling back to stainless/release PR. Restore stlc-workflow-app as a bypass actor on the main ruleset to keep SHA-preserving fast-forwards."
-          git -c credential.helper= push production origin/main:refs/heads/stainless/release --force
+          git -c credential.helper= push production "${STAGING_SHA}:refs/heads/stainless/release" --force
 
           EXISTING_PR=$(gh pr list \
             --repo "${PRODUCTION_REPO}" \
@@ -106,7 +125,7 @@ jobs:
               --base main \
               --head stainless/release \
               --title "Release SDK updates" \
-              --body "$(git log --oneline production/main..origin/main)"
+              --body "$(git log --oneline "${PRODUCTION_SHA}..${STAGING_SHA}")"
           else
             echo "Release PR #${EXISTING_PR} already exists. Force-push has updated it."
           fi

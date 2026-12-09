@@ -35,7 +35,10 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          fetch-depth: 0
+          # Shallow only — deepen main ourselves. fetch-depth: 0 always imports
+          # refs/tags/* (fetch-tags: false is ignored), and a tag named
+          # production/main wins short-name resolution (MYTH-1371).
+          fetch-depth: 1
           persist-credentials: false
       - name: Mint STLC app token (scoped to SDK staging repos)
         id: app-token
@@ -63,9 +66,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          # Full history of main only — never tags from either repo.
+          git fetch --no-tags --unshallow origin '+refs/heads/main:refs/remotes/origin/main'
           git remote add production "https://x-access-token:${APP_TOKEN}@github.com/${PRODUCTION_REPO}.git"
-          git fetch --no-tags production main
-          if git -c credential.helper= merge-base --is-ancestor production/main HEAD; then
+          git fetch --no-tags production '+refs/heads/main:refs/remotes/production/main'
+          STAGING_SHA=$(git rev-parse refs/remotes/origin/main)
+          PRODUCTION_SHA=$(git rev-parse refs/remotes/production/main)
+          if git -c credential.helper= merge-base --is-ancestor "$PRODUCTION_SHA" "$STAGING_SHA"; then
             state=success; desc="staging main is in sync with production"
           else
             state=failure; desc="production is ahead — wait for the back-sync before merging"
