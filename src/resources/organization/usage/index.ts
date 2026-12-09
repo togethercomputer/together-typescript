@@ -7,5 +7,7 @@ export {
   type BillingUsageLineItem,
   type BillingUsageReport,
   type BillingUsageWindow,
+  type FixedBillingLineItem,
+  type UsageBillingLineItem,
   type BillingUsageWindowsCursorPagination,
 } from './usage';

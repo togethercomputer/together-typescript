@@ -17,53 +17,10 @@ export class Usage extends BaseUsage {
 
 export type BillingUsageWindowsCursorPagination = CursorPagination<BillingUsageWindow>;
 
-export interface BillingUsageLineItem {
-  /**
-   * Resource identifiers for attribution, varying by product.
-   */
-  attributes: { [key: string]: string };
-
-  /**
-   * Total cost for this line item in USD as a decimal string.
-   */
-  cost: string;
-
-  /**
-   * Rate-determining dimensions (varies by product). Passthrough from Metronome
-   * pricing group values.
-   */
-  pricing_dimensions: { [key: string]: string };
-
-  /**
-   * Metronome product name (e.g. 'Serverless Inference - Input Tokens').
-   */
-  product_name: string;
-
-  /**
-   * Total usage for the window in the product's native unit (GPU-hours, tokens, ...)
-   * as a decimal string.
-   */
-  quantity: string;
-
-  /**
-   * Per-unit price in USD as a decimal string.
-   */
-  unit_price: string;
-
-  /**
-   * Credit covering this usage. Omitted for uncovered usage.
-   */
-  applied_credit?: BillingUsageLineItem.AppliedCredit;
-}
-
-export namespace BillingUsageLineItem {
-  /**
-   * Credit covering this usage. Omitted for uncovered usage.
-   */
-  export interface AppliedCredit {
-    type: 'PREPAID' | 'POSTPAID' | 'CREDIT';
-  }
-}
+/**
+ * A billing usage line item. The `type` field indicates which fields are present.
+ */
+export type BillingUsageLineItem = UsageBillingLineItem | FixedBillingLineItem;
 
 export interface BillingUsageReport {
   /**
@@ -127,6 +84,119 @@ export interface BillingUsageWindow {
   start_time: string;
 }
 
+/**
+ * A fixed commitment charge in a billing window, such as a reservation.
+ */
+export interface FixedBillingLineItem {
+  /**
+   * Resource identifiers for attribution, varying by product.
+   */
+  attributes: { [key: string]: string };
+
+  /**
+   * Total cost for this line item in USD as a decimal string.
+   */
+  cost: string;
+
+  /**
+   * Rate-determining dimensions (varies by product). Passthrough from Metronome
+   * pricing group values.
+   */
+  pricing_dimensions: { [key: string]: string };
+
+  /**
+   * Metronome product name (e.g. 'Serverless Inference - Input Tokens').
+   */
+  product_name: string;
+
+  /**
+   * A fixed commitment charge, such as a reservation.
+   */
+  type: 'fixed';
+
+  /**
+   * Credit covering this usage. Omitted for uncovered usage.
+   */
+  applied_credit?: FixedBillingLineItem.AppliedCredit;
+
+  /**
+   * True when the line item is one window's share of a fixed commitment spread
+   * across its billing period.
+   */
+  prorated?: boolean;
+}
+
+export namespace FixedBillingLineItem {
+  /**
+   * Credit covering this usage. Omitted for uncovered usage.
+   */
+  export interface AppliedCredit {
+    /**
+     * Kind of credit covering this line item.
+     */
+    type: 'PREPAID' | 'POSTPAID' | 'CREDIT';
+  }
+}
+
+/**
+ * Metered spend in a billing window.
+ */
+export interface UsageBillingLineItem {
+  /**
+   * Resource identifiers for attribution, varying by product.
+   */
+  attributes: { [key: string]: string };
+
+  /**
+   * Total cost for this line item in USD as a decimal string.
+   */
+  cost: string;
+
+  /**
+   * Rate-determining dimensions (varies by product). Passthrough from Metronome
+   * pricing group values.
+   */
+  pricing_dimensions: { [key: string]: string };
+
+  /**
+   * Metronome product name (e.g. 'Serverless Inference - Input Tokens').
+   */
+  product_name: string;
+
+  /**
+   * Total usage for the window in the product's native unit (GPU-hours, tokens, ...)
+   * as a decimal string.
+   */
+  quantity: string;
+
+  /**
+   * Metered spend.
+   */
+  type: 'usage';
+
+  /**
+   * Per-unit price in USD as a decimal string.
+   */
+  unit_price: string;
+
+  /**
+   * Credit covering this usage. Omitted for uncovered usage.
+   */
+  applied_credit?: UsageBillingLineItem.AppliedCredit;
+}
+
+export namespace UsageBillingLineItem {
+  /**
+   * Credit covering this usage. Omitted for uncovered usage.
+   */
+  export interface AppliedCredit {
+    /**
+     * Kind of credit covering this line item.
+     */
+    type: 'PREPAID' | 'POSTPAID' | 'CREDIT';
+  }
+}
+
 Usage.Costs = Costs;
 Usage.BaseCosts = BaseCosts;
 
@@ -135,6 +205,8 @@ export declare namespace Usage {
     type BillingUsageLineItem as BillingUsageLineItem,
     type BillingUsageReport as BillingUsageReport,
     type BillingUsageWindow as BillingUsageWindow,
+    type FixedBillingLineItem as FixedBillingLineItem,
+    type UsageBillingLineItem as UsageBillingLineItem,
   };
 
   export { Costs as Costs, BaseCosts as BaseCosts, type CostListParams as CostListParams };

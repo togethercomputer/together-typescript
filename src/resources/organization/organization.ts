@@ -7,7 +7,9 @@ import {
   BillingUsageLineItem,
   BillingUsageReport,
   BillingUsageWindow,
+  FixedBillingLineItem,
   Usage,
+  UsageBillingLineItem,
 } from './usage/usage';
 
 export class BaseOrganization extends APIResource {
@@ -27,5 +29,7 @@ export declare namespace Organization {
     type BillingUsageLineItem as BillingUsageLineItem,
     type BillingUsageReport as BillingUsageReport,
     type BillingUsageWindow as BillingUsageWindow,
+    type FixedBillingLineItem as FixedBillingLineItem,
+    type UsageBillingLineItem as UsageBillingLineItem,
   };
 }

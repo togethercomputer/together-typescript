@@ -106,6 +106,8 @@ Types:
 - <code><a href="./src/resources/organization/usage/usage.ts">BillingUsageLineItem</a></code>
 - <code><a href="./src/resources/organization/usage/usage.ts">BillingUsageReport</a></code>
 - <code><a href="./src/resources/organization/usage/usage.ts">BillingUsageWindow</a></code>
+- <code><a href="./src/resources/organization/usage/usage.ts">FixedBillingLineItem</a></code>
+- <code><a href="./src/resources/organization/usage/usage.ts">UsageBillingLineItem</a></code>
 
 ### Costs
 
