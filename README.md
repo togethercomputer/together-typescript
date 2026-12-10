@@ -165,7 +165,7 @@ You can use the `for await … of` syntax to iterate through items across all pa
 async function fetchAllBillingUsageWindows(params) {
   const allBillingUsageWindows = [];
   // Automatically fetches more pages as needed.
-  for await (const billingUsageWindow of client.organization.usage.costs.list()) {
+  for await (const billingUsageWindow of client.organization.billing.listUsage()) {
     allBillingUsageWindows.push(billingUsageWindow);
   }
   return allBillingUsageWindows;
@@ -175,7 +175,7 @@ async function fetchAllBillingUsageWindows(params) {
 Alternatively, you can request a single page at a time:
 
 ```ts
-let page = await client.organization.usage.costs.list();
+let page = await client.organization.billing.listUsage();
 for (const billingUsageWindow of page.data) {
   console.log(billingUsageWindow);
 }
@@ -196,11 +196,11 @@ This library supports tree shaking to reduce bundle size. Instead of importing t
 ```ts
 import { createClient } from 'together-ai/tree-shakable';
 import { Completions } from 'together-ai/resources/chat/completions';
-import { BaseCosts } from 'together-ai/resources/organization/usage/costs';
+import { BaseBilling } from 'together-ai/resources/organization/billing';
 
 const client = createClient({
   // Specify the resources you'd like to use ...
-  resources: [Completions, BaseCosts],
+  resources: [Completions, BaseBilling],
 });
 
 // ... then make API calls as usual.
@@ -208,7 +208,7 @@ const chatCompletion = await client.chat.completions.create({
   messages: [{ content: 'content', role: 'system' }],
   model: 'model',
 });
-const page = await client.organization.usage.costs.list();
+const page = await client.organization.billing.listUsage();
 const billingUsageWindow = page.data[0];
 ```
 

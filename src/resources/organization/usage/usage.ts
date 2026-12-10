@@ -22,12 +22,18 @@ export type BillingUsageWindowsCursorPagination = CursorPagination<BillingUsageW
  */
 export type BillingUsageLineItem = UsageBillingLineItem | FixedBillingLineItem;
 
+/**
+ * Paginated billing usage for one organization and month.
+ */
 export interface BillingUsageReport {
   /**
    * Billing month (YYYY-MM).
    */
   billing_period: string;
 
+  /**
+   * Currency of the reported costs. Always `USD`.
+   */
   currency: 'USD';
 
   /**
@@ -53,6 +59,9 @@ export interface BillingUsageReport {
    */
   next_cursor: string | null;
 
+  /**
+   * Object type. Always `list`.
+   */
   object: 'list';
 
   /**
@@ -61,6 +70,9 @@ export interface BillingUsageReport {
   organization_id: string;
 }
 
+/**
+ * Usage line items for one time window.
+ */
 export interface BillingUsageWindow {
   /**
    * Day this window covers (UTC, YYYY-MM-DD). Present for both granularities.

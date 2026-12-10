@@ -99,6 +99,12 @@ Methods:
 
 # Organization
 
+## Billing
+
+Methods:
+
+- <code title="get /v1/org/billing/usage">client.organization.billing.<a href="./src/resources/organization/billing.ts">listUsage</a>({ ...params }) -> BillingUsageWindowsCursorPagination</code>
+
 ## Usage
 
 Types:

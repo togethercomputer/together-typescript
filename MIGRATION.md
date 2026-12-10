@@ -144,6 +144,7 @@ client.example.list(undefined, { headers: { ... } });
 - `client.beta.jig.listRevisions()`
 - `client.beta.jig.retrieveLogs()`
 - `client.beta.jig.volumes.retrieve()`
+- `client.organization.billing.listUsage()`
 - `client.organization.usage.costs.list()`
 - `client.clusters.list()`
 - `client.clusters.storage.list()`
@@ -323,7 +324,7 @@ The `for await` syntax **is not affected**. This still works as-is:
 
 ```ts
 // Automatically fetches more pages as needed.
-for await (const billingUsageWindow of client.organization.usage.costs.list()) {
+for await (const billingUsageWindow of client.organization.billing.listUsage()) {
   console.log(billingUsageWindow);
 }
 ```
