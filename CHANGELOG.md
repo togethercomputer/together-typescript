@@ -1,5 +1,36 @@
 # Changelog
 
+## [1.4.0](https://github.com/togethercomputer/together-typescript/compare/v1.3.0...v1.4.0) (2026-12-10)
+
+
+### Features
+
+* **billing:** add organization billing usage endpoint ([10db883](https://github.com/togethercomputer/together-typescript/commit/10db8838d35daed5b235076856b98f25fe4a6327))
+* **configs:** add release channel filter and membership to model config listing ([21c8faa](https://github.com/togethercomputer/together-typescript/commit/21c8faa3a53be9539709cfdbbc9dce5682887092))
+* **files:** document account standing errors on file upload ([28e54e1](https://github.com/togethercomputer/together-typescript/commit/28e54e150c2e729bab996b26eae94724a5f28eef))
+* **responses:** add OpenAI Responses API endpoint spec ([0475628](https://github.com/togethercomputer/together-typescript/commit/0475628936b578af50741392b72817179742f545))
+* split billing usage line items into usage and fixed variants ([e5f5abe](https://github.com/togethercomputer/together-typescript/commit/e5f5abe87d344d585a6b1ce48596b1251499a284))
+
+
+### Bug Fixes
+
+* pin STLC trunk refs so forged origin/main tags cannot hijack promote ([#25](https://github.com/togethercomputer/together-typescript/issues/25)) ([bae0b7c](https://github.com/togethercomputer/together-typescript/commit/bae0b7c1d9bf6c26445d1c982d6d9513b1048d11))
+* reject unsafe ChatCompletionStream indexes (MYTH-1377) ([#27](https://github.com/togethercomputer/together-typescript/issues/27)) ([597f287](https://github.com/togethercomputer/together-typescript/commit/597f2878210ecf3ce64392a078539eca323b4701))
+* **whoami:** remove the unused 504 response ([b92b932](https://github.com/togethercomputer/together-typescript/commit/b92b9325868fb4f10ea0040f0f5e7eeb5c62468f))
+* wrap non-SDK runner errors instead of crashing the host process ([#26](https://github.com/togethercomputer/together-typescript/issues/26)) ([519888e](https://github.com/togethercomputer/together-typescript/commit/519888e1a94a2252b4eb94cf3ea80b69bccc6d00))
+
+
+### Chores
+
+* remove together-ai migrate CLI ([#267](https://github.com/togethercomputer/together-typescript/issues/267)) ([15db92c](https://github.com/togethercomputer/together-typescript/commit/15db92c7aee6eee5eb93cf5bb3bc4c3debf85d93))
+
+
+### Documentation
+
+* remove deprecated Orpheus model from speech schema (MLE-9662) ([#829](https://github.com/togethercomputer/together-typescript/issues/829)) ([111800d](https://github.com/togethercomputer/together-typescript/commit/111800dda372f22a7fba08f0de2374107a5638a9))
+* **responses:** set store and background response examples to false ([f96da5e](https://github.com/togethercomputer/together-typescript/commit/f96da5ebafff7707322fe95efd2e4de48a954e09))
+* **responses:** shorten the stateless note on create response ([5a2a359](https://github.com/togethercomputer/together-typescript/commit/5a2a35908a7812927fd3b4f05d4a02598a4c31a8))
+
 ## [1.3.0](https://github.com/togethercomputer/together-typescript/compare/v1.2.0...v1.3.0) (2026-12-01)
 
 
