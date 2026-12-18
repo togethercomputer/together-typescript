@@ -18,15 +18,24 @@ permissions:
   contents: read
 
 jobs:
-  promote:
+  production-gate:
     runs-on: ubuntu-latest
-    if: github.repository == 'togethercomputer/together-typescript-staging'
+    if: github.repository == 'togethercomputer/together-typescript-staging' && github.ref == 'refs/heads/main' && github.ref_protected
     environment: production
+    permissions: {}
+    steps:
+      - run: echo "Production environment checks passed"
+
+  promote:
+    needs: production-gate
+    runs-on: ubuntu-latest
+    if: github.repository == 'togethercomputer/together-typescript-staging' && github.ref == 'refs/heads/main' && github.ref_protected
+    environment: stlc-main
     env:
       PRODUCTION_REPO: togethercomputer/together-typescript
     steps:
       - name: Check out staging
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           # Shallow only — deepen main ourselves. fetch-depth: 0 always imports
           # refs/tags/* (fetch-tags: false is ignored), and a tag named
@@ -35,16 +44,18 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
 
-      - name: Mint STLC app token (scoped to SDK staging repos)
+      - name: Mint token for together-typescript
         id: app-token
-        uses: actions/create-github-app-token@v3
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
-          client-id: ${{ secrets.STLC_WORKFLOW_APP_CLIENT_ID }}
-          private-key: ${{ secrets.STLC_WORKFLOW_APP_PRIVATE_KEY }}
+          client-id: Iv23liPY7LnnEOacZeiF
+          private-key: ${{ secrets.STLC_MAIN_PRIVATE_KEY }}
           owner: togethercomputer
-          repositories: |
-            together-typescript-staging
-            together-typescript
+          repositories: together-typescript
+          permission-contents: write
+          # Both trunks mirror commits that can include .github/workflows.
+          permission-workflows: write
+          permission-pull-requests: write
       - name: Configure auth for github
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
@@ -56,11 +67,12 @@ jobs:
       - name: Fetch trunk refs (no tags) and resolve SHAs
         id: trunks
         env:
+          STAGING_READ_TOKEN: ${{ github.token }}
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
           set -euo pipefail
           # Full history of main only — never tags from either repo.
-          git fetch --no-tags --unshallow origin '+refs/heads/main:refs/remotes/origin/main'
+          GH_TOKEN="$STAGING_READ_TOKEN" git -c credential.helper= -c 'credential.helper=!gh auth git-credential' fetch --no-tags --unshallow origin '+refs/heads/main:refs/remotes/origin/main'
           git remote add production \
             "https://x-access-token:${GH_TOKEN}@github.com/${PRODUCTION_REPO}.git"
           git fetch --no-tags production '+refs/heads/main:refs/remotes/production/main'

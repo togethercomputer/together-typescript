@@ -33,46 +33,22 @@ jobs:
     env:
       PRODUCTION_REPO: togethercomputer/together-typescript
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           # Shallow only — deepen main ourselves. fetch-depth: 0 always imports
           # refs/tags/* (fetch-tags: false is ignored), and a tag named
           # production/main wins short-name resolution (MYTH-1371).
-          fetch-depth: 1
+          ref: refs/heads/main
+          fetch-depth: 0
           persist-credentials: false
-      - name: Mint STLC app token (scoped to SDK staging repos)
-        id: app-token
-        uses: actions/create-github-app-token@v3
-        with:
-          client-id: ${{ secrets.STLC_WORKFLOW_APP_CLIENT_ID }}
-          private-key: ${{ secrets.STLC_WORKFLOW_APP_PRIVATE_KEY }}
-          owner: togethercomputer
-          repositories: |
-            together-typescript-staging
-            together-typescript
-      - name: Configure auth for github
-        env:
-          GH_TOKEN: ${{ steps.app-token.outputs.token }}
-        run: |
-          git config --global user.name  "stlc-workflow-app[bot]"
-          git config --global user.email "287504455+stlc-workflow-app[bot]@users.noreply.github.com"
-          gh auth setup-git
-
       - name: Evaluate sync state and post status to open main PRs
         env:
-          # App token: fetch production. GITHUB_TOKEN: list PRs + post statuses
-          # (workflow permissions.statuses/pull-requests apply only to github.token).
-          APP_TOKEN: ${{ steps.app-token.outputs.token }}
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          # Full history of main only — never tags from either repo.
-          git fetch --no-tags --unshallow origin '+refs/heads/main:refs/remotes/origin/main'
-          git remote add production "https://x-access-token:${APP_TOKEN}@github.com/${PRODUCTION_REPO}.git"
+          git remote add production "https://github.com/${PRODUCTION_REPO}.git"
           git fetch --no-tags production '+refs/heads/main:refs/remotes/production/main'
-          STAGING_SHA=$(git rev-parse refs/remotes/origin/main)
-          PRODUCTION_SHA=$(git rev-parse refs/remotes/production/main)
-          if git -c credential.helper= merge-base --is-ancestor "$PRODUCTION_SHA" "$STAGING_SHA"; then
+          if git merge-base --is-ancestor refs/remotes/production/main HEAD; then
             state=success; desc="staging main is in sync with production"
           else
             state=failure; desc="production is ahead — wait for the back-sync before merging"
