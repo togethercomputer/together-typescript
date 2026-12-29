@@ -30,8 +30,8 @@ export class BaseFiles extends APIResource {
    * const fileList = await client.files.list();
    * ```
    */
-  list(options?: RequestOptions): APIPromise<FileList> {
-    return this._client.get('/v1/files', options);
+  list(query: FileListParams | null | undefined = {}, options?: RequestOptions): APIPromise<FileList> {
+    return this._client.get('/v1/files', { query, ...options });
   }
 
   /**
@@ -122,6 +122,25 @@ export interface FileResponse {
    * The purpose of the file as it was uploaded.
    */
   purpose: FilePurpose;
+
+  /**
+   * Unix timestamp in seconds of when the file was deleted. Absent on files that
+   * have not been deleted.
+   */
+  deleted_at?: number;
+
+  /**
+   * Why the file was deleted. `user` means it was deleted by a user request, and
+   * `retention` means it was not used within the file retention period. Absent on
+   * files that have not been deleted.
+   */
+  deletion_reason?: 'retention' | 'user';
+
+  /**
+   * Unix timestamp in seconds of when the file was last uploaded or used by a
+   * request.
+   */
+  last_used_at?: number;
 
   /**
    * Lifecycle state of the file validation pipeline. Files for purposes that do not
@@ -217,6 +236,14 @@ export interface FileDeleteResponse {
   deleted?: boolean;
 }
 
+export interface FileListParams {
+  /**
+   * Whether to include deleted files in the list. Deleted files have `deleted_at`
+   * and `deletion_reason` set.
+   */
+  include_deleted?: boolean;
+}
+
 export declare namespace Files {
   export {
     type FileList as FileList,
@@ -224,5 +251,6 @@ export declare namespace Files {
     type FileResponse as FileResponse,
     type FileType as FileType,
     type FileDeleteResponse as FileDeleteResponse,
+    type FileListParams as FileListParams,
   };
 }

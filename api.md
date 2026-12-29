@@ -236,7 +236,7 @@ Types:
 Methods:
 
 - <code title="get /v1/files/{id}">client.files.<a href="./src/resources/files.ts">retrieve</a>(id) -> FileResponse</code>
-- <code title="get /v1/files">client.files.<a href="./src/resources/files.ts">list</a>() -> FileList</code>
+- <code title="get /v1/files">client.files.<a href="./src/resources/files.ts">list</a>({ ...params }) -> FileList</code>
 - <code title="delete /v1/files/{id}">client.files.<a href="./src/resources/files.ts">delete</a>(id) -> FileDeleteResponse</code>
 - <code title="get /v1/files/{id}/content">client.files.<a href="./src/resources/files.ts">content</a>(id) -> Response</code>
 

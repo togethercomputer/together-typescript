@@ -148,6 +148,7 @@ client.example.list(undefined, { headers: { ... } });
 - `client.organization.usage.costs.list()`
 - `client.clusters.list()`
 - `client.clusters.storage.list()`
+- `client.files.list()`
 - `client.fineTuning.listMetrics()`
 - `client.models.retrieve()`
 - `client.models.list()`

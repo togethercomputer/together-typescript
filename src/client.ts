@@ -60,7 +60,15 @@ import {
   Evals,
   EvaluationJob,
 } from './resources/evals';
-import { FileDeleteResponse, FileList, FilePurpose, FileResponse, FileType, Files } from './resources/files';
+import {
+  FileDeleteResponse,
+  FileList,
+  FileListParams,
+  FilePurpose,
+  FileResponse,
+  FileType,
+  Files,
+} from './resources/files';
 import {
   FineTunePreviewResponse,
   FineTunePreviewRow,
@@ -1053,6 +1061,7 @@ export declare namespace Together {
     type FileResponse as FileResponse,
     type FileType as FileType,
     type FileDeleteResponse as FileDeleteResponse,
+    type FileListParams as FileListParams,
   };
 
   export {

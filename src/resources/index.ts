@@ -107,6 +107,7 @@ export {
   type FileResponse,
   type FileType,
   type FileDeleteResponse,
+  type FileListParams,
 } from './files';
 export {
   FineTuning,
