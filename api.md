@@ -128,6 +128,7 @@ Types:
 - <code><a href="./src/resources/clusters/clusters.ts">Cluster</a></code>
 - <code><a href="./src/resources/clusters/clusters.ts">ClusterListResponse</a></code>
 - <code><a href="./src/resources/clusters/clusters.ts">ClusterDeleteResponse</a></code>
+- <code><a href="./src/resources/clusters/clusters.ts">ClusterCheckCapacityResponse</a></code>
 - <code><a href="./src/resources/clusters/clusters.ts">ClusterListRegionsResponse</a></code>
 
 Methods:
@@ -137,6 +138,7 @@ Methods:
 - <code title="put /v1/compute/clusters/{cluster_id}">client.clusters.<a href="./src/resources/clusters/clusters.ts">update</a>(clusterID, { ...params }) -> Cluster</code>
 - <code title="get /v1/compute/clusters">client.clusters.<a href="./src/resources/clusters/clusters.ts">list</a>({ ...params }) -> ClusterListResponse</code>
 - <code title="delete /v1/compute/clusters/{cluster_id}">client.clusters.<a href="./src/resources/clusters/clusters.ts">delete</a>(clusterID) -> ClusterDeleteResponse</code>
+- <code title="get /v1/compute/clusters/capacity/check">client.clusters.<a href="./src/resources/clusters/clusters.ts">checkCapacity</a>({ ...params }) -> ClusterCheckCapacityResponse</code>
 - <code title="get /v1/compute/regions">client.clusters.<a href="./src/resources/clusters/clusters.ts">listRegions</a>() -> ClusterListRegionsResponse</code>
 
 ## Remediations

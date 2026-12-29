@@ -6,10 +6,12 @@ export {
   type Cluster,
   type ClusterListResponse,
   type ClusterDeleteResponse,
+  type ClusterCheckCapacityResponse,
   type ClusterListRegionsResponse,
   type ClusterCreateParams,
   type ClusterUpdateParams,
   type ClusterListParams,
+  type ClusterCheckCapacityParams,
 } from './clusters';
 export {
   Remediations,

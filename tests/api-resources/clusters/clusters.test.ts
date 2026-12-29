@@ -172,6 +172,32 @@ const runTests = (client: PartialTogether<{ clusters: BaseClusters }>) => {
     expect(dataAndResponse.response).toBe(rawResponse);
   });
 
+  test('checkCapacity: only required params', async () => {
+    const responsePromise = client.clusters.checkCapacity({ project_id: 'project_id' });
+    const rawResponse = await responsePromise.asResponse();
+    expect(rawResponse).toBeInstanceOf(Response);
+    const response = await responsePromise;
+    expect(response).not.toBeInstanceOf(Response);
+    const dataAndResponse = await responsePromise.withResponse();
+    expect(dataAndResponse.data).toBe(response);
+    expect(dataAndResponse.response).toBe(rawResponse);
+  });
+
+  test('checkCapacity: required and optional params', async () => {
+    const response = await client.clusters.checkCapacity({
+      project_id: 'project_id',
+      capacity_pool_id: 'capacity_pool_id',
+      decommission_at: '2019-12-27T18:11:19.117Z',
+      duration_days: 0,
+      instance_cluster_id: 'instance_cluster_id',
+      instance_type: 'instance_type',
+      num_gpus: 0,
+      provision_at: '2019-12-27T18:11:19.117Z',
+      region: 'region',
+      shared_volume_size_gib: 0,
+    });
+  });
+
   test('listRegions', async () => {
     const responsePromise = client.clusters.listRegions();
     const rawResponse = await responsePromise.asResponse();

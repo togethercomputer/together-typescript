@@ -75,6 +75,18 @@ export class BaseClusters extends APIResource {
   }
 
   /**
+   * Check whether a GPU cluster of a given size fits on available capacity before
+   * you create or resize it. Omit `region` or `instance_type` to check across all of
+   * them.
+   */
+  checkCapacity(
+    query: ClusterCheckCapacityParams,
+    options?: RequestOptions,
+  ): APIPromise<ClusterCheckCapacityResponse> {
+    return this._client.get('/v1/compute/clusters/capacity/check', { query, ...options });
+  }
+
+  /**
    * List regions and corresponding supported driver versions
    */
   listRegions(options?: RequestOptions): APIPromise<ClusterListRegionsResponse> {
@@ -824,6 +836,54 @@ export interface ClusterListResponse {
 
 export interface ClusterDeleteResponse {
   cluster_id: string;
+}
+
+export interface ClusterCheckCapacityResponse {
+  /**
+   * Most GPUs available in a single capacity pool.
+   */
+  capacity_pool_gpu_capacity: number;
+
+  /**
+   * IDs of the capacity pools a cluster matching the request fits in.
+   */
+  capacity_pool_ids: Array<string>;
+
+  /**
+   * Most shared storage available in a single capacity pool, in GiB.
+   */
+  capacity_pool_shared_storage_capacity: number;
+
+  /**
+   * Most GPUs available to a single cluster.
+   */
+  gpu_capacity: number;
+
+  /**
+   * Whether a cluster matching the request fits on available capacity.
+   */
+  has_capacity: boolean;
+
+  /**
+   * Whether a cluster matching the request fits in one of your organization's
+   * capacity pools.
+   */
+  has_capacity_pool_capacity: boolean;
+
+  /**
+   * Whether preemptible GPUs are offered for the requested region and GPU type.
+   */
+  preemptible_eligible: boolean;
+
+  /**
+   * Most preemptible GPUs a single cluster can add on top of its other GPUs.
+   */
+  preemptible_gpu_capacity: number;
+
+  /**
+   * Most shared storage available to a single cluster, in GiB.
+   */
+  shared_storage_capacity: number;
 }
 
 export interface ClusterListRegionsResponse {
@@ -2002,6 +2062,66 @@ export interface ClusterListParams {
   projectId?: string;
 }
 
+export interface ClusterCheckCapacityParams {
+  /**
+   * ID of the project the cluster belongs to. Capacity pools reserved for the
+   * project's organization count toward the result.
+   */
+  project_id: string;
+
+  /**
+   * Limit the check to this capacity pool.
+   */
+  capacity_pool_id?: string;
+
+  /**
+   * End of the reservation window, in RFC 3339 format. When neither this nor
+   * `duration_days` is set, the window is open-ended and the check reports the least
+   * capacity available at any point after `provision_at`.
+   */
+  decommission_at?: string;
+
+  /**
+   * Length of the reservation in days, counted from `provision_at`, or from now when
+   * `provision_at` is omitted. Can't be combined with `decommission_at`.
+   */
+  duration_days?: number;
+
+  /**
+   * ID of an existing cluster you plan to scale up. Set it when checking capacity
+   * for a resize.
+   */
+  instance_cluster_id?: string;
+
+  /**
+   * GPU type to check, from the `supported_instance_types` field of
+   * `client.clusters.list_regions()`, for example `H100_SXM`. Omit to check all GPU
+   * types.
+   */
+  instance_type?: string;
+
+  /**
+   * Number of GPUs the cluster needs.
+   */
+  num_gpus?: number;
+
+  /**
+   * Start of the reservation window, in RFC 3339 format.
+   */
+  provision_at?: string;
+
+  /**
+   * Region to check, from the `name` field of `client.clusters.list_regions()`. Omit
+   * to check all regions.
+   */
+  region?: string;
+
+  /**
+   * Shared storage the cluster needs, in GiB.
+   */
+  shared_volume_size_gib?: number;
+}
+
 Clusters.Remediations = Remediations;
 Clusters.BaseRemediations = BaseRemediations;
 Clusters.Storage = Storage;
@@ -2012,10 +2132,12 @@ export declare namespace Clusters {
     type Cluster as Cluster,
     type ClusterListResponse as ClusterListResponse,
     type ClusterDeleteResponse as ClusterDeleteResponse,
+    type ClusterCheckCapacityResponse as ClusterCheckCapacityResponse,
     type ClusterListRegionsResponse as ClusterListRegionsResponse,
     type ClusterCreateParams as ClusterCreateParams,
     type ClusterUpdateParams as ClusterUpdateParams,
     type ClusterListParams as ClusterListParams,
+    type ClusterCheckCapacityParams as ClusterCheckCapacityParams,
   };
 
   export {

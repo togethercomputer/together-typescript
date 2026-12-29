@@ -94,6 +94,8 @@ import { Beta } from './resources/beta/beta';
 import { Chat } from './resources/chat/chat';
 import {
   Cluster,
+  ClusterCheckCapacityParams,
+  ClusterCheckCapacityResponse,
   ClusterCreateParams,
   ClusterDeleteResponse,
   ClusterListParams,
@@ -1016,10 +1018,12 @@ export declare namespace Together {
     type Cluster as Cluster,
     type ClusterListResponse as ClusterListResponse,
     type ClusterDeleteResponse as ClusterDeleteResponse,
+    type ClusterCheckCapacityResponse as ClusterCheckCapacityResponse,
     type ClusterListRegionsResponse as ClusterListRegionsResponse,
     type ClusterCreateParams as ClusterCreateParams,
     type ClusterUpdateParams as ClusterUpdateParams,
     type ClusterListParams as ClusterListParams,
+    type ClusterCheckCapacityParams as ClusterCheckCapacityParams,
   };
 
   export { Chat as Chat };

@@ -16,7 +16,8 @@ export class BaseCosts extends APIResource {
   /**
    * Returns billing usage for the project associated with the authentication token.
    * Finalized usage is grouped into line items through the end of yesterday at daily
-   * granularity or the last completed hour at hourly granularity (UTC).
+   * granularity or the last completed hour at hourly granularity (UTC). For
+   * organization-wide usage across all projects, use `GET /v1/org/billing/usage`.
    */
   list(
     query: CostListParams | null | undefined = {},
