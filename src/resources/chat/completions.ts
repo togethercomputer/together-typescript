@@ -167,7 +167,32 @@ export namespace ChatCompletionChunk {
 
       token_id?: number;
 
-      tool_calls?: Array<CompletionsAPI.ToolChoice>;
+      tool_calls?: Array<Delta.ToolCall>;
+    }
+
+    export namespace Delta {
+      /**
+       * A piece of a streamed tool call. The first piece of a call carries `id`,
+       * `type` and `function.name`; later pieces carry only `index` and
+       * `function.arguments`.
+       */
+      export interface ToolCall {
+        index: number;
+
+        id?: string;
+
+        function?: ToolCall.Function;
+
+        type?: 'function';
+      }
+
+      export namespace ToolCall {
+        export interface Function {
+          arguments?: string;
+
+          name?: string;
+        }
+      }
     }
   }
 }
